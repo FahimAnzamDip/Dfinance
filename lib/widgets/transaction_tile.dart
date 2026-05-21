@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../core/constants/app_constants.dart';
 import '../core/constants/app_colors.dart';
 import '../data/models/transaction_model.dart';
 import '../core/utils/currency_helper.dart';
@@ -18,18 +20,29 @@ class TransactionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isIncome = transaction.type == 'income' || transaction.type == 'transfer_in';
-    final isTransfer = transaction.type == 'transfer_out' || transaction.type == 'transfer_in';
-    final color = isTransfer
+    final isAdjustment =
+        transaction.type == AppConstants.adjustmentAdd ||
+        transaction.type == AppConstants.adjustmentSub;
+    final isIncome =
+        transaction.type == AppConstants.income ||
+        transaction.type == AppConstants.transferIn;
+    final isTransfer =
+        transaction.type == AppConstants.transferOut ||
+        transaction.type == AppConstants.transferIn;
+    final color = isAdjustment
+        ? AppColors.warning
+        : isTransfer
         ? AppColors.transfer
         : isIncome
-            ? AppColors.income
-            : AppColors.expense;
-    final icon = isTransfer
+        ? AppColors.income
+        : AppColors.expense;
+    final icon = isAdjustment
+        ? Icons.tune_rounded
+        : isTransfer
         ? Icons.swap_horiz_rounded
         : isIncome
-            ? Icons.arrow_downward_rounded
-            : Icons.arrow_upward_rounded;
+        ? Icons.arrow_downward_rounded
+        : Icons.arrow_upward_rounded;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
@@ -91,7 +104,10 @@ class TransactionTile extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    CurrencyHelper.formatSignedMoney(transaction.amount, transaction.type),
+                    CurrencyHelper.formatSignedMoney(
+                      transaction.amount,
+                      transaction.type,
+                    ),
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
@@ -100,7 +116,11 @@ class TransactionTile extends StatelessWidget {
                   ),
                   if (onDelete != null || onEdit != null)
                     PopupMenuButton<String>(
-                      icon: Icon(Icons.more_vert, size: 16, color: AppColors.textSecondary),
+                      icon: Icon(
+                        Icons.more_vert,
+                        size: 16,
+                        color: AppColors.textSecondary,
+                      ),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                       color: AppColors.backgroundLight,
@@ -112,8 +132,15 @@ class TransactionTile extends StatelessWidget {
                         PopupMenuItem(
                           value: 'edit',
                           child: ListTile(
-                            leading: Icon(Icons.edit_outlined, size: 18, color: AppColors.textSecondary),
-                            title: Text('Edit', style: TextStyle(color: AppColors.textPrimary)),
+                            leading: Icon(
+                              Icons.edit_outlined,
+                              size: 18,
+                              color: AppColors.textSecondary,
+                            ),
+                            title: Text(
+                              'Edit',
+                              style: TextStyle(color: AppColors.textPrimary),
+                            ),
                             dense: true,
                             contentPadding: EdgeInsets.zero,
                           ),
@@ -121,8 +148,15 @@ class TransactionTile extends StatelessWidget {
                         PopupMenuItem(
                           value: 'delete',
                           child: ListTile(
-                            leading: Icon(Icons.delete_outline, size: 18, color: AppColors.expense),
-                            title: Text('Delete', style: TextStyle(color: AppColors.expense)),
+                            leading: Icon(
+                              Icons.delete_outline,
+                              size: 18,
+                              color: AppColors.expense,
+                            ),
+                            title: Text(
+                              'Delete',
+                              style: TextStyle(color: AppColors.expense),
+                            ),
                             dense: true,
                             contentPadding: EdgeInsets.zero,
                           ),

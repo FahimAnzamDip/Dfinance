@@ -15,8 +15,16 @@ class CurrencyHelper {
   /// formatSignedMoney(250, 'expense') => -৳250
   static String formatSignedMoney(double amount, String type) {
     final formatted = formatMoney(amount);
-    if (type == AppConstants.income || type == AppConstants.transferIn) return '+$formatted';
-    if (type == AppConstants.expense || type == AppConstants.transferOut) return '-$formatted';
+    if (type == AppConstants.income ||
+        type == AppConstants.transferIn ||
+        type == AppConstants.adjustmentAdd) {
+      return '+$formatted';
+    }
+    if (type == AppConstants.expense ||
+        type == AppConstants.transferOut ||
+        type == AppConstants.adjustmentSub) {
+      return '-$formatted';
+    }
     return formatted;
   }
 }

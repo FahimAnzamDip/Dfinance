@@ -4,6 +4,7 @@ import '../core/constants/app_colors.dart';
 import '../core/constants/app_constants.dart';
 import '../data/db/database_helper.dart';
 import 'about_screen.dart';
+import 'balance_adjustment_screen.dart';
 import 'date_summary_screen.dart';
 import 'login_screen.dart';
 import 'recurring_income_screen.dart';
@@ -51,8 +52,19 @@ class MoreScreen extends StatelessWidget {
               color: AppColors.transfer,
               onTap: () => Navigator.push(
                 context,
+                MaterialPageRoute(builder: (_) => const TransferScreen()),
+              ),
+            ),
+            _item(
+              context,
+              icon: Icons.tune_rounded,
+              label: 'Balance Adjustment',
+              subtitle: 'Correct an account balance manually',
+              color: AppColors.warning,
+              onTap: () => Navigator.push(
+                context,
                 MaterialPageRoute(
-                  builder: (_) => const TransferScreen(),
+                  builder: (_) => const BalanceAdjustmentScreen(),
                 ),
               ),
             ),
@@ -318,8 +330,7 @@ class MoreScreen extends StatelessWidget {
                       size: 20,
                       color: AppColors.textSecondary,
                     ),
-                    onPressed: () =>
-                        setDialogState(() => obscure = !obscure),
+                    onPressed: () => setDialogState(() => obscure = !obscure),
                   ),
                 ),
               ),
@@ -344,9 +355,7 @@ class MoreScreen extends StatelessWidget {
                       ),
                     );
                     Navigator.of(context).pushAndRemoveUntil(
-                      MaterialPageRoute(
-                        builder: (_) => const LoginScreen(),
-                      ),
+                      MaterialPageRoute(builder: (_) => const LoginScreen()),
                       (_) => false,
                     );
                   }

@@ -84,6 +84,10 @@ class AppConstants {
   static const String expense = 'expense';
   static const String transferOut = 'transfer_out';
   static const String transferIn = 'transfer_in';
+  static const String adjustmentAdd = 'adjustment_add';
+  static const String adjustmentSub = 'adjustment_sub';
+
+  static const String balanceAdjustmentCategory = 'Balance Adjustment';
 
   // Bill statuses
   static const String unpaid = 'unpaid';

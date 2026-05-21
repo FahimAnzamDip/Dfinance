@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/constants/app_constants.dart';
 import '../core/constants/app_colors.dart';
 import '../core/utils/date_helper.dart';
 import '../data/models/transaction_model.dart';
@@ -8,6 +9,7 @@ import '../widgets/transaction_tile.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/mini_bar_chart_card.dart';
 import 'add_transaction_screen.dart';
+import 'balance_adjustment_screen.dart';
 
 class TransactionsScreen extends StatefulWidget {
   const TransactionsScreen({super.key});
@@ -23,7 +25,15 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   String _filter = 'All';
   bool _isLoading = true;
 
-  final _filters = ['All', 'Income', 'Expense', 'Transfer', 'Today', 'This Month'];
+  final _filters = [
+    'All',
+    'Income',
+    'Expense',
+    'Transfer',
+    'Adjustment',
+    'Today',
+    'This Month',
+  ];
 
   @override
   void initState() {
@@ -48,7 +58,16 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
           txList = await _repo.getTransactionsByType('expense');
           break;
         case 'Transfer':
-          txList = await _repo.getTransactionsByTypes(['transfer_out', 'transfer_in']);
+          txList = await _repo.getTransactionsByTypes([
+            AppConstants.transferOut,
+            AppConstants.transferIn,
+          ]);
+          break;
+        case 'Adjustment':
+          txList = await _repo.getTransactionsByTypes([
+            AppConstants.adjustmentAdd,
+            AppConstants.adjustmentSub,
+          ]);
           break;
         case 'Today':
           txList = await _repo.getTransactionsByDate(today);
@@ -112,7 +131,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add),
-        label: const Text('Add Transaction', style: TextStyle(fontWeight: FontWeight.w600)),
+        label: const Text(
+          'Add Transaction',
+          style: TextStyle(fontWeight: FontWeight.w600),
+        ),
       ),
       body: Column(
         children: [
@@ -139,15 +161,24 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                       selectedColor: AppColors.primary,
                       checkmarkColor: Colors.white,
                       labelStyle: TextStyle(
-                        color: isSelected ? Colors.white : AppColors.textSecondary,
-                        fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                        color: isSelected
+                            ? Colors.white
+                            : AppColors.textSecondary,
+                        fontWeight: isSelected
+                            ? FontWeight.w600
+                            : FontWeight.w500,
                         fontSize: 12,
                       ),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(20),
                         side: BorderSide(
-                          color: isSelected ? AppColors.primary : AppColors.border,
+                          color: isSelected
+                              ? AppColors.primary
+                              : AppColors.border,
                           width: 1,
                         ),
                       ),
@@ -161,7 +192,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
 
           Expanded(
             child: _isLoading
-                ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+                ? const Center(
+                    child: CircularProgressIndicator(color: AppColors.primary),
+                  )
                 : RefreshIndicator(
                     onRefresh: _loadData,
                     child: ListView(
@@ -184,7 +217,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 8),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 8,
+                                  ),
                                   child: Text(
                                     DateHelper.formatDisplayDate(date),
                                     style: const TextStyle(
@@ -194,11 +229,13 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                     ),
                                   ),
                                 ),
-                                ...txs.map((tx) => TransactionTile(
-                                  transaction: tx,
-                                  onEdit: () => _openEditTransaction(tx),
-                                  onDelete: () => _confirmDelete(tx),
-                                )),
+                                ...txs.map(
+                                  (tx) => TransactionTile(
+                                    transaction: tx,
+                                    onEdit: () => _openEditTransaction(tx),
+                                    onDelete: () => _confirmDelete(tx),
+                                  ),
+                                ),
                               ],
                             );
                           }),
@@ -223,9 +260,18 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   void _openEditTransaction(TransactionModel tx) async {
     await Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => AddTransactionScreen(transactionToEdit: tx)),
+      MaterialPageRoute(
+        builder: (_) => _isAdjustment(tx)
+            ? BalanceAdjustmentScreen(transactionToEdit: tx)
+            : AddTransactionScreen(transactionToEdit: tx),
+      ),
     );
     _loadData();
+  }
+
+  bool _isAdjustment(TransactionModel tx) {
+    return tx.type == AppConstants.adjustmentAdd ||
+        tx.type == AppConstants.adjustmentSub;
   }
 
   void _confirmDelete(TransactionModel tx) {
@@ -241,7 +287,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 40, height: 4,
+              width: 40,
+              height: 4,
               decoration: BoxDecoration(
                 color: AppColors.border,
                 borderRadius: BorderRadius.circular(2),
@@ -249,17 +296,26 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             ),
             const SizedBox(height: 20),
             Container(
-              width: 56, height: 56,
+              width: 56,
+              height: 56,
               decoration: BoxDecoration(
                 color: AppColors.expense.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.delete_rounded, color: AppColors.expense, size: 28),
+              child: const Icon(
+                Icons.delete_rounded,
+                color: AppColors.expense,
+                size: 28,
+              ),
             ),
             const SizedBox(height: 16),
             const Text(
               'Delete Transaction?',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
             ),
             const SizedBox(height: 8),
             const Text(
@@ -277,9 +333,14 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                       foregroundColor: AppColors.textSecondary,
                       side: const BorderSide(color: AppColors.border),
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
-                    child: const Text('Cancel', style: TextStyle(fontWeight: FontWeight.w600)),
+                    child: const Text(
+                      'Cancel',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -293,10 +354,15 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                       backgroundColor: AppColors.expense,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                       elevation: 0,
                     ),
-                    child: const Text('Delete', style: TextStyle(fontWeight: FontWeight.w600)),
+                    child: const Text(
+                      'Delete',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
                   ),
                 ),
               ],
@@ -315,22 +381,43 @@ class _AccountRepoShim {
     final db = await DatabaseHelper.instance.database;
 
     // Get account
-    final accountMaps = await db.query('accounts', where: 'id = ?', whereArgs: [tx.accountId]);
+    final accountMaps = await db.query(
+      'accounts',
+      where: 'id = ?',
+      whereArgs: [tx.accountId],
+    );
     if (accountMaps.isEmpty) {
       await txRepo.deleteTransaction(tx.id!);
       return;
     }
-    final currentBalance = (accountMaps.first['current_balance'] as num).toDouble();
-    final newBalance = tx.type == 'income'
-        ? currentBalance - tx.amount
-        : currentBalance + tx.amount;
+    final currentBalance = (accountMaps.first['current_balance'] as num)
+        .toDouble();
+    final newBalance = currentBalance - _balanceDelta(tx.type, tx.amount);
 
     await db.update(
       'accounts',
-      {'current_balance': newBalance, 'updated_at': DateTime.now().toIso8601String()},
+      {
+        'current_balance': newBalance,
+        'updated_at': DateTime.now().toIso8601String(),
+      },
       where: 'id = ?',
       whereArgs: [tx.accountId],
     );
     await txRepo.deleteTransaction(tx.id!);
+  }
+
+  double _balanceDelta(String type, double amount) {
+    switch (type) {
+      case AppConstants.income:
+      case AppConstants.transferIn:
+      case AppConstants.adjustmentAdd:
+        return amount;
+      case AppConstants.expense:
+      case AppConstants.transferOut:
+      case AppConstants.adjustmentSub:
+        return -amount;
+      default:
+        return 0;
+    }
   }
 }
